@@ -5,10 +5,11 @@ pipeline {
     environment {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "anil-demo-app"
-        DOCKER = "C:\\Users\\tejas\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
+        PYTHON = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
     }
 
     stages {
+
         stage('1. Checkout Code') {
             steps {
                 checkout scm
@@ -17,31 +18,30 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-                bat 'python -m py_compile app.py'
+                bat '"%PYTHON%" -m py_compile app.py'
             }
         }
 
         stage('3. Build & Tag Docker Image') {
             steps {
                 bat '''
-                    "%DOCKER%" build -t localhost:5000/anil-demo-app:%BUILD_NUMBER% -t localhost:5000/anil-demo-app:latest .
+                    docker build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% .
+                    docker tag %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% %REGISTRY%/%IMAGE_NAME%:latest
                 '''
             }
         }
 
         stage('4. Push Image to Registry') {
             steps {
-                bat '''
-                    "%DOCKER%" push localhost:5000/anil-demo-app:%BUILD_NUMBER%
-                    "%DOCKER%" push localhost:5000/anil-demo-app:latest
-                '''
+                bat "docker push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%"
+                bat "docker push %REGISTRY%/%IMAGE_NAME%:latest"
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded! Docker image built and pushed successfully."
+            echo 'SUCCESS: Jenkins pipeline completed!'
         }
     }
 }
