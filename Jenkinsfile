@@ -5,7 +5,7 @@ pipeline {
     environment {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "anil-demo-app"
-        PYTHON = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
+        DOCKER = "C:\\Users\\tejas\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
     }
 
     stages {
@@ -21,33 +21,27 @@ pipeline {
             }
         }
 
-        stage('3. Check Docker Access') {
-    steps {
-        bat '''
-            "C:\\Users\\tejas\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" --version
-
-            "C:\\Users\\tejas\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" info
-        '''
-    }
-}
-
-        stage('4. Build & Tag Docker Image') {
+        stage('3. Build & Tag Docker Image') {
             steps {
-                bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest ."
+                bat '''
+                    "%DOCKER%" build -t localhost:5000/anil-demo-app:%BUILD_NUMBER% -t localhost:5000/anil-demo-app:latest .
+                '''
             }
         }
 
-        stage('5. Push Image to Registry') {
+        stage('4. Push Image to Registry') {
             steps {
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:latest"
+                bat '''
+                    "%DOCKER%" push localhost:5000/anil-demo-app:%BUILD_NUMBER%
+                    "%DOCKER%" push localhost:5000/anil-demo-app:latest
+                '''
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded!"
+            echo "Pipeline succeeded! Docker image built and pushed successfully."
         }
     }
 }
