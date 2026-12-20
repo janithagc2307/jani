@@ -22,19 +22,14 @@ pipeline {
         }
 
         stage('3. Check Docker Access') {
-            steps {
-                bat '''
-                    echo Checking Jenkins user...
-                    whoami
+    steps {
+        bat '''
+            "C:\\Users\\tejas\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" --version
 
-                    echo Checking Docker location...
-                    where docker
-
-                    echo Checking Docker version...
-                    docker --version
-                '''
-            }
-        }
+            "C:\\Users\\tejas\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" info
+        '''
+    }
+}
 
         stage('4. Build & Tag Docker Image') {
             steps {
